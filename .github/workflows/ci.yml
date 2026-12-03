@@ -1,0 +1,38 @@
+name: Node and Docker CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Download your repository code onto the runner
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. Install Node.js on the clean runner
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      # 3. Install exact dependencies cleanly
+      - name: Install dependencies
+        run: npm ci
+
+      # 4. Run check commands (lint, syntax, unit tests)
+      - name: Run linter
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test
+
+      # 5. Verify the Docker image actually builds
+      - name: Build Docker image
+        run: docker build -t my-first-docker-app:${{ github.sha }} .
